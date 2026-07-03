@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.StockAccountConfigMapper">
+
+    <resultMap type="com.ruoyi.system.domain.StockAccountConfig" id="StockAccountConfigResult">
+        <id     property="id"              column="id"              />
+        <result property="accountName"     column="account_name"    />
+        <result property="brokerName"      column="broker_name"     />
+        <result property="accountNumber"   column="account_number"  />
+        <result property="totalAssets"     column="total_assets"    />
+        <result property="availableFunds"  column="available_funds" />
+        <result property="marketValue"     column="market_value"    />
+        <result property="totalProfit"     column="total_profit"    />
+        <result property="initCapital"     column="init_capital"    />
+        <result property="apiKey"          column="api_key"         />
+        <result property="apiSecret"       column="api_secret"      />
+        <result property="status"          column="status"          />
+        <result property="remark"          column="remark"          />
+        <result property="createBy"        column="create_by"       />
+        <result property="createTime"      column="create_time"     />
+        <result property="updateBy"        column="update_by"       />
+        <result property="updateTime"      column="update_time"     />
+    </resultMap>
+
+    <sql id="selectStockAccountConfigVo">
+        select id, account_name, broker_name, account_number, total_assets, available_funds, market_value, total_profit, init_capital, api_key, api_secret, status, remark, create_by, create_time, update_by, update_time from stock_account_config
+    </sql>
+
+    <select id="selectStockAccountConfigById" parameterType="Long" resultMap="StockAccountConfigResult">
+        <include refid="selectStockAccountConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectStockAccountConfigList" parameterType="com.ruoyi.system.domain.StockAccountConfig" resultMap="StockAccountConfigResult">
+        <include refid="selectStockAccountConfigVo"/>
+        <where>
+            <if test="accountName != null and accountName != ''"> AND account_name like concat('%', #{accountName}, '%')</if>
+            <if test="brokerName != null and brokerName != ''"> AND broker_name like concat('%', #{brokerName}, '%')</if>
+            <if test="status != null and status != ''"> AND status = #{status}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <insert id="insertStockAccountConfig" parameterType="com.ruoyi.system.domain.StockAccountConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into stock_account_config(account_name, broker_name, account_number, total_assets, available_funds, market_value, total_profit, init_capital, api_key, api_secret, status, remark, create_by, create_time, update_by, update_time)
+        values(#{accountName}, #{brokerName}, #{accountNumber}, #{totalAssets}, #{availableFunds}, #{marketValue}, #{totalProfit}, #{initCapital}, #{apiKey}, #{apiSecret}, #{status}, #{remark}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime})
+    </insert>
+
+    <update id="updateStockAccountConfig" parameterType="com.ruoyi.system.domain.StockAccountConfig">
+        update stock_account_config
+        <set>
+            <if test="accountName != null">account_name = #{accountName},</if>
+            <if test="brokerName != null">broker_name = #{brokerName},</if>
+            <if test="accountNumber != null">account_number = #{accountNumber},</if>
+            <if test="totalAssets != null">total_assets = #{totalAssets},</if>
+            <if test="availableFunds != null">available_funds = #{availableFunds},</if>
+            <if test="marketValue != null">market_value = #{marketValue},</if>
+            <if test="totalProfit != null">total_profit = #{totalProfit},</if>
+            <if test="initCapital != null">init_capital = #{initCapital},</if>
+            <if test="apiKey != null">api_key = #{apiKey},</if>
+            <if test="apiSecret != null">api_secret = #{apiSecret},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStockAccountConfigByIds" parameterType="String">
+        delete from stock_account_config where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

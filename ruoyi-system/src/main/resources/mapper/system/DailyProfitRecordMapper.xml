@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.DailyProfitRecordMapper">
+
+    <resultMap type="com.ruoyi.system.domain.DailyProfitRecord" id="DailyProfitRecordResult">
+        <id     property="id"          column="id"           />
+        <result property="recordDate"  column="record_date"  />
+        <result property="profitLoss"  column="profit_loss"  />
+        <result property="profitRate"  column="profit_rate"  />
+        <result property="totalAssets" column="total_assets" />
+        <result property="review"      column="review"       />
+        <result property="insights"    column="insights"     />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"  column="create_time"  />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"  column="update_time"  />
+    </resultMap>
+
+    <sql id="selectDailyProfitRecordVo">
+        select id, record_date, profit_loss, profit_rate, total_assets, review, insights, create_by, create_time, update_by, update_time from daily_profit_record
+    </sql>
+
+    <select id="selectDailyProfitRecordById" parameterType="Long" resultMap="DailyProfitRecordResult">
+        <include refid="selectDailyProfitRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectDailyProfitRecordByDate" parameterType="Date" resultMap="DailyProfitRecordResult">
+        <include refid="selectDailyProfitRecordVo"/>
+        where record_date = #{recordDate}
+    </select>
+
+    <select id="selectDailyProfitRecordList" parameterType="com.ruoyi.system.domain.DailyProfitRecord" resultMap="DailyProfitRecordResult">
+        <include refid="selectDailyProfitRecordVo"/>
+        <where>
+            <if test="startDate != null"> AND record_date &gt;= #{startDate}</if>
+            <if test="endDate != null"> AND record_date &lt;= #{endDate}</if>
+            <if test="review != null and review != ''"> AND review like concat('%', #{review}, '%')</if>
+            <if test="insights != null and insights != ''"> AND insights like concat('%', #{insights}, '%')</if>
+        </where>
+        order by record_date desc
+    </select>
+
+    <select id="selectWeeklyProfit" resultType="java.math.BigDecimal">
+        select IFNULL(SUM(profit_loss), 0) from daily_profit_record 
+        where record_date &gt;= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY) 
+        and record_date &lt;= CURDATE()
+    </select>
+
+    <select id="selectMonthlyProfit" resultType="java.math.BigDecimal">
+        select IFNULL(SUM(profit_loss), 0) from daily_profit_record 
+        where DATE_FORMAT(record_date, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')
+    </select>
+
+    <select id="selectYearlyProfit" resultType="java.math.BigDecimal">
+        select IFNULL(SUM(profit_loss), 0) from daily_profit_record 
+        where DATE_FORMAT(record_date, '%Y') = DATE_FORMAT(CURDATE(), '%Y')
+    </select>
+
+    <insert id="insertDailyProfitRecord" parameterType="com.ruoyi.system.domain.DailyProfitRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into daily_profit_record(record_date, profit_loss, profit_rate, total_assets, review, insights, create_by, create_time, update_by, update_time)
+        values(#{recordDate}, #{profitLoss}, #{profitRate}, #{totalAssets}, #{review}, #{insights}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime})
+    </insert>
+
+    <update id="updateDailyProfitRecord" parameterType="com.ruoyi.system.domain.DailyProfitRecord">
+        update daily_profit_record
+        <set>
+            <if test="profitLoss != null">profit_loss = #{profitLoss},</if>
+            <if test="profitRate != null">profit_rate = #{profitRate},</if>
+            <if test="totalAssets != null">total_assets = #{totalAssets},</if>
+            <if test="review != null">review = #{review},</if>
+            <if test="insights != null">insights = #{insights},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDailyProfitRecordByIds" parameterType="String">
+        delete from daily_profit_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

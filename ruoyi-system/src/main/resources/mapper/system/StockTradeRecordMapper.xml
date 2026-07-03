@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.StockTradeRecordMapper">
+    
+    <resultMap type="StockTradeRecord" id="StockTradeRecordResult">
+        <result property="id"              column="id"              />
+        <result property="tradeDate"       column="trade_date"      />
+        <result property="stockCode"       column="stock_code"      />
+        <result property="stockName"       column="stock_name"      />
+        <result property="operationType"   column="operation_type"  />
+        <result property="price"           column="price"           />
+        <result property="quantity"        column="quantity"        />
+        <result property="amount"          column="amount"          />
+        <result property="profitLoss"      column="profit_loss"     />
+        <result property="profitRate"      column="profit_rate"     />
+        <result property="remark"          column="remark"          />
+        <result property="createBy"        column="create_by"       />
+        <result property="createTime"      column="create_time"     />
+        <result property="updateBy"        column="update_by"       />
+        <result property="updateTime"      column="update_time"     />
+    </resultMap>
+    
+    <sql id="selectStockTradeRecordVo">
+        select id, trade_date, stock_code, stock_name, operation_type, price, quantity, amount, profit_loss, profit_rate, remark, create_by, create_time, update_by, update_time 
+        from stock_trade_record
+    </sql>
+    
+    <select id="selectStockTradeRecordById" parameterType="Long" resultMap="StockTradeRecordResult">
+        <include refid="selectStockTradeRecordVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectStockTradeRecordList" parameterType="StockTradeRecord" resultMap="StockTradeRecordResult">
+        <include refid="selectStockTradeRecordVo"/>
+        <where>
+            <if test="tradeDate != null">
+                AND trade_date = #{tradeDate}
+            </if>
+            <if test="stockCode != null and stockCode != ''">
+                AND stock_code like concat('%', #{stockCode}, '%')
+            </if>
+            <if test="stockName != null and stockName != ''">
+                AND stock_name like concat('%', #{stockName}, '%')
+            </if>
+            <if test="operationType != null and operationType != ''">
+                AND operation_type = #{operationType}
+            </if>
+        </where>
+        order by trade_date desc, id desc
+    </select>
+    
+    <insert id="insertStockTradeRecord" parameterType="StockTradeRecord">
+        insert into stock_trade_record (
+            trade_date,
+            stock_code,
+            stock_name,
+            operation_type,
+            price,
+            quantity,
+            amount,
+            <if test="profitLoss != null">profit_loss, </if>
+            <if test="profitRate != null">profit_rate, </if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            #{tradeDate},
+            #{stockCode},
+            #{stockName},
+            #{operationType},
+            #{price},
+            #{quantity},
+            #{amount},
+            <if test="profitLoss != null">#{profitLoss}, </if>
+            <if test="profitRate != null">#{profitRate}, </if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+	 
+    <update id="updateStockTradeRecord" parameterType="StockTradeRecord">
+        update stock_trade_record 
+        <set>
+            trade_date = #{tradeDate},
+            stock_code = #{stockCode},
+            stock_name = #{stockName},
+            operation_type = #{operationType},
+            price = #{price},
+            quantity = #{quantity},
+            amount = #{amount},
+            <if test="profitLoss != null">profit_loss = #{profitLoss}, </if>
+            <if test="profitRate != null">profit_rate = #{profitRate}, </if>
+            <if test="remark != null and remark != ''">remark = #{remark}, </if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+	
+    <delete id="deleteStockTradeRecordByIds" parameterType="String">
+        delete from stock_trade_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>
